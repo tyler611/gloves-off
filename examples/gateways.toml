@@ -1,0 +1,48 @@
+# Example USER config. Replace the URL and model mapping with your deployment's values.
+# No provider key is required on this machine when the gateway owns provider credentials.
+panel = ["qwen"]
+
+[endpoints.proxy]
+profile = "litellm"
+protocol = "chat-completions"
+url = "http://localhost:4000/v1"
+api_key_ref = "env:LITELLM_KEY"
+# Alternative: api_key_ref = "file:/absolute/path/to/private/key"
+# Explicit keyless gateway: api_key_ref = "none"
+
+[endpoints.router]
+profile = "openrouter"
+# Defaults: https://openrouter.ai/api/v1 and env:OPENROUTER_API_KEY
+
+[models.qwen-cloud]
+endpoint = "proxy"
+model = "review-fast"
+upstream_model = "Qwen/Qwen3.8-2.4T-A95B"
+max_output_tokens = 4096
+# Optional [models.qwen-cloud.options]:
+# reasoning_effort = "high"
+# token_parameter = "max_completion_tokens"
+# Run doctor to establish support on this exact deployment/settings combination.
+
+[lenses.qwen]
+route = "qwen-cloud"
+
+# The panel and lenses tables can live in a project file; endpoints and models cannot.
+# gloves-off doctor qwen --offline --json
+# gloves-off doctor qwen --json
+
+# Gemini through Google's metered API, an alternative to the `agy` subscription reviewer.
+# The key is read at dispatch from the login Keychain:
+#   security add-generic-password -s gemini-api-key -a "$USER" -w   (prompts for the key)
+[endpoints.gemini]
+profile = "gemini"
+# Defaults: https://generativelanguage.googleapis.com/v1beta/openai and keychain:gemini-api-key
+
+[models.gemini_argon]
+endpoint = "gemini"
+model = "gemini-4-argon"
+context_window_tokens = 1048576
+max_output_tokens = 32768
+
+[lenses.gemini_api]
+route = "gemini_argon"

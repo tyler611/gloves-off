@@ -1,0 +1,26 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "matched_stop": 200020,
+      "message": {
+        "content": "ready",
+        "reasoning_content": "The user is asking me to reply with a single word: \"ready\". This is a simple request that doesn't require any tools or complex reasoning. I should just respond with that word. However, I need to include the thinking block as instructed by the system prompt.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "model": "MiniMaxAI/MiniMax-M3",
+  "usage": {
+    "completion_tokens": 57,
+    "completion_tokens_details": {
+      "reasoning_tokens": 53
+    },
+    "prompt_tokens": 184,
+    "prompt_tokens_details": {
+      "cached_tokens": 128
+    },
+    "total_tokens": 241
+  }
+}

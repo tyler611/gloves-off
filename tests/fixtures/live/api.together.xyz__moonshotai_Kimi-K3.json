@@ -1,0 +1,25 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "ready",
+        "reasoning_content": "The user is asking me to reply with the single word \"ready\". This is a simple instruction. There's nothing harmful here. I should just comply.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "model": "moonshotai/Kimi-K3",
+  "usage": {
+    "completion_tokens": 43,
+    "completion_tokens_details": {
+      "reasoning_tokens": 30
+    },
+    "prompt_tokens": 93,
+    "prompt_tokens_details": {
+      "cached_tokens": 64
+    },
+    "total_tokens": 136
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "ready",
+        "reasoning_content": "1.  The user asks to reply with the single word: ready.\n2.  The instruction is clear and direct.\n3.  I must output exactly \"ready\" without any other text, punctuation, or explanation.\n4.  Check: \"ready\" is a single word.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+  "usage": {
+    "completion_tokens": 61,
+    "completion_tokens_details": {
+      "reasoning_tokens": 58
+    },
+    "prompt_tokens": 12,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 73
+  }
+}

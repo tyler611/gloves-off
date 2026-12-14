@@ -1,0 +1,54 @@
+(
+  set -eu
+  umask 077
+  stop() { printf '%s\n' "$*" >&2; exit 1; }
+  [ "$(uname -s)" = Darwin ] || stop "This beta installer targets macOS."
+  command -v uv >/dev/null || stop "Install uv first. With Homebrew, run brew install uv."
+  git --version >/dev/null || stop "Install Git before continuing."
+  bin="$(uv tool dir --bin)"
+  tools="$(uv tool dir)"
+  tool="$tools/gloves-off"
+  hash='@SHA256@'
+  wheel='@WHEEL@'
+  url='@BASE@/'"$wheel"
+  case "$bin:$tools" in /*:/*) ;; *) stop "Expected absolute uv directories." ;; esac
+  [ -n "${TMPDIR:-}" ] && [ -d "$TMPDIR" ] || stop "Set a private TMPDIR first."
+  existing=no
+  if [ -e "$tool" ] || [ -L "$tool" ]; then
+    [ -f "$tool/uv-receipt.toml" ] && [ ! -L "$tool" ] &&
+      [ ! -L "$tool/.glovesoff-wheel" ] &&
+      grep -Fq "$wheel" "$tool/uv-receipt.toml" &&
+      [ "$(cat "$tool/.glovesoff-wheel" 2>/dev/null || true)" = "$hash" ] ||
+      stop "Existing installation. Run gloves-off update --check for a managed install or follow the replacement guide in docs/install.md."
+    existing=yes
+  fi
+  name=gloves-off
+  entry="$bin/$name"
+  if [ "$existing" = yes ]; then
+    [ -x "$entry" ] && [ "$entry" -ef "$tool/bin/$name" ] ||
+      stop "Inspect the existing $name command before migrating."
+  elif [ -e "$entry" ] || [ -L "$entry" ]; then
+    stop "A command already owns $entry. Follow the migration guide."
+  fi
+  found="$(command -v "$name" || true)"
+  [ -z "$found" ] || [ "$found" = "$entry" ] || stop "Found another $name on PATH."
+  printf '%s\n' "$PATH" | tr ':' '\n' | while IFS= read -r dir; do
+    other="${dir:-.}/$name"
+    [ "$other" = "$entry" ] || { [ ! -e "$other" ] && [ ! -L "$other" ]; } ||
+      stop "Another $name is on PATH. Follow the migration guide."
+  done
+  if [ "$existing" = no ]; then
+    dir="$(mktemp -d "${TMPDIR%/}/glovesoff.XXXXXXXX")"
+    trap 'rm -rf "$dir"' EXIT
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' "$url" -o "$dir/$wheel"
+    actual="$(shasum -a 256 "$dir/$wheel" | awk '{print $1}')"
+    [ "$actual" = "$hash" ] || stop "Wheel checksum failed. Nothing installed."
+    uv tool install --python 3.11 "$dir/${wheel}[mcp]"
+    [ -x "$bin/gloves-off" ] && [ "$bin/gloves-off" -ef "$tool/bin/gloves-off" ] || stop "Check uv command locations."
+    printf '%s\n' "$hash" > "$tool/.glovesoff-wheel"
+  fi
+  /bin/sh -c 'test "$(command -v gloves-off)" = "$1/gloves-off"' _ "$bin" ||
+    printf 'Add %s to PATH in a new terminal. No profile was changed.\n' "$bin"
+  "$bin/gloves-off" setup
+  if [ ! -t 0 ] || [ ! -t 1 ]; then "$bin/gloves-off" demo; fi
+)

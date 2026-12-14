@@ -1,0 +1,25 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "ready",
+        "reasoning_content": "We need to respond to user: \"Reply with the single word: ready.\" Need final single word ready. Ensure no extra.\n",
+        "role": "assistant"
+      }
+    }
+  ],
+  "model": "Qwen/Qwen3.8-2.4T-A95B",
+  "usage": {
+    "completion_tokens": 31,
+    "completion_tokens_details": {
+      "reasoning_tokens": 27
+    },
+    "prompt_tokens": 60,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 91
+  }
+}

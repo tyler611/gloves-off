@@ -1,0 +1,113 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gloves-off"
+version = "0.4.0"
+description = "Adversarial discovery for code review verified by the invoking agent"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+keywords = ["code-review", "llm", "static-analysis", "ai"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = ["typer>=0.12", "rich>=13.7", "tomli-w>=1.0", "httpx>=0.27", "cryptography>=43"]
+
+[project.optional-dependencies]
+# The MCP server. Optional on purpose: it is a second surface on the same pipeline, and a
+# CLI should not install a protocol server nobody asked for. A floor plus a major bound —
+# 2.0 renamed the server class and moved the client, so an unbounded floor would let a 3.x
+# rename break the build with nobody touching the code.
+mcp = ["mcp>=2.1.1,<3"]
+
+# Pinned exactly, not floored. Ruff's default rule set and mypy's inference both change
+# between releases, so an unpinned lint turns CI red without anyone touching the code.
+dev = [
+    "ruff==0.16.5",
+    "mypy==2.3.1",
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+    # The MCP extra, pinned for the suite: `tests/test_mcp_server.py` is a real test, not a
+    # skipped one. A conditionally-skipped protocol test is a test nobody runs.
+    "mcp==2.1.1",
+    # The build backend, installed for the tests as well as the build: the sdist test builds
+    # the real artifact and reads the tarball, because an include list that looks right and
+    # a tarball that is right are different claims.
+    "hatchling==1.32.0",
+]
+
+[project.scripts]
+gloves-off = "glovesoff.cli:main"
+# The same command without the hyphen, for anyone who types it that way.
+glovesoff = "glovesoff.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/tyler611/gloves-off"
+Changelog = "https://github.com/tyler611/gloves-off/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/glovesoff"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"skills/gloves-off" = "glovesoff/skills/gloves-off"
+
+[tool.hatch.build.targets.sdist]
+# The sdist is the artifact that would reach PyPI. It ships the tool and its licence, and
+# nothing else: docs/ is the design record (spec, plans, review transcripts) and tests/ are
+# not part of what a user installs.
+#
+# Every entry is rooted with a leading slash. These are gitignore-style patterns, so an
+# unanchored `README.md` matches a file of that name at any depth and was quietly shipping
+# docs/superpowers/plans/README.md — the index of the design record — inside the sdist.
+include = [
+    "/src/",
+    "/skills/",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/pyproject.toml",
+]
+
+[tool.hatch.build.targets.sdist.force-include]
+"skills/gloves-off" = "skills/gloves-off"
+
+[tool.ruff]
+# Pinned explicitly: ruff's default rule set changes between releases, so a project that
+# does not choose its rules gets a different lint on every upgrade and a CI that goes red
+# without anyone changing code.
+target-version = "py311"
+line-length = 96
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "TRY", "RUF"]
+ignore = [
+    # TRY003 wants short exception messages. This project requires the opposite: refusals
+    # must name the offending key, the valid alternatives, and why — "refusal over silent
+    # degradation" is worthless if the refusal does not say what to do about it.
+    "TRY003",
+    # B008 forbids function calls in argument defaults. Typer's entire API is built on
+    # exactly that (`typer.Argument(...)`, `typer.Option(...)`), so this fires on correct
+    # code and cannot be satisfied without abandoning the framework.
+    "B008",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert on internals and build deliberately malformed fixtures.
+"tests/*" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The checkout-only probe tests import scripts; the pytest console entry point does not
+# add the repository root the way python -m pytest does.
+pythonpath = ["src", "."]
+# Without this every `async def` test is collected and then skipped with "async def
+# functions are not natively supported" — which reads as a passing suite if you only look
+# at the exit code of a filtered run.
+asyncio_mode = "auto"

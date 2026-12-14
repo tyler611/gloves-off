@@ -1,0 +1,37 @@
+# Example user configuration: $XDG_CONFIG_HOME/glovesoff/config.toml.
+# Endpoint definitions belong here, never in a reviewed repository's .glovesoff.toml.
+# Credentials stay in the environment or a referenced private file, never this config.
+endpoint = "https://api.together.xyz/v1"
+api_key_ref = "env:TOGETHER_API_KEY"
+
+# Trust only an endpoint whose model identity echo you accept.
+# This describes identity, not correctness. The code default is false.
+trusted_echo = true
+
+# Review settings below may also live in a project's .glovesoff.toml.
+# Add all known author families. Claude/Codex aliases are accepted.
+drop_families = ["openai"]
+# Optional example ceilings. Omit these settings for provider defaults.
+lens_token_cap = 32000
+watchdog_seconds = 900
+max_requests = 12
+max_tool_calls = 40
+max_tool_bytes = 524288
+max_context_bytes = 262144
+# Advisory, evaluated after usage arrives; unknown costs stay unknown.
+run_dollar_ceiling = 5.0
+
+# The family is derived from the model ID, never declared independently.
+[lenses.glm]
+model = "zai-org/GLM-5.3-Flash"
+# To send this reviewer to your gateway, uncomment every marked line.
+# The gateway must serve the configured model ID.
+# uncomment: endpoint = "gateway"
+
+# Endpoint definitions remain user-only even when lenses name them from a project file.
+# uncomment: [endpoints.gateway]
+# uncomment: url = "https://gateway.example.com/v1"
+# uncomment: api_key_ref = "env:MY_GATEWAY_KEY"
+# uncomment: trusted_echo = true
+
+# For named model routes and LiteLLM/OpenRouter profiles, see gateways.toml.

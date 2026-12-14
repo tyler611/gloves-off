@@ -1,0 +1,90 @@
+name: Release
+
+# Two steps, so nothing irreversible happens on a tag alone:
+#   1. Pushing a v* tag builds the release from the reviewed public file list
+#      (scripts/stage_beta.py) and creates a DRAFT GitHub release with its assets.
+#   2. Publishing that draft on GitHub uploads the same wheel and sdist to PyPI.
+# PyPI needs a trusted publisher for this repository, workflow `release.yml` and
+# environment `pypi`, set up once on pypi.org.
+
+on:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check the tag names this version
+        run: |
+          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          plugin="$(python -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME is not v$version"; exit 1; }
+          test "$plugin" = "$version" || { echo "plugin.json is $plugin, package is $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build from the reviewed file list
+        run: |
+          # The staging script imports glovesoff itself to describe the release, so it needs
+          # the package's own dependencies as well as the build backend.
+          python -m pip install hatchling==1.32.0 .
+          python scripts/stage_beta.py "$RUNNER_TEMP/release"
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          out="$RUNNER_TEMP/release"
+          # This version's changelog section, up to the next heading.
+          awk -v head="## v$VERSION" 'index($0, head) == 1 {on=1; next} /^## / {on=0} on' \
+            CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          # A release needs its own section. Rename "## Unreleased" to "## vVERSION ..."
+          # before tagging; the staged CHANGELOG drops anything still under Unreleased.
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" ||
+            { echo "CHANGELOG.md has no '## v$VERSION' section"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "Gloves Off $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            "$out/releases/download/$GITHUB_REF_NAME"/* \
+            "$out/install-macos.sh" "$out/glovesoff-source-$VERSION.tar.gz"
+
+  pypi:
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download the published wheel and sdist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          # Only a release this workflow drafted carries the update descriptor.
+          gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx glovesoff-update.json ||
+            { echo "$TAG was not drafted by this workflow"; exit 1; }
+          gh release download "$TAG" --dir dist \
+            --pattern "gloves_off-$version-py3-none-any.whl" --pattern "gloves_off-$version.tar.gz"
+          ls dist
+          test "$(ls dist | wc -l)" -eq 2
+
+      - uses: pypa/gh-action-pypi-publish@release/v1

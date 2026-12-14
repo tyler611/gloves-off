@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+*.egg-info/
+.venv/
+journal-*.md
+.privacy-denylist.private
+
+# Local agent worktrees are separate checkouts, not review source.
+/.claude/worktrees/

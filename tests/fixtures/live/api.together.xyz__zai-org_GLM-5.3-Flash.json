@@ -1,0 +1,26 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "matched_stop": 154827,
+      "message": {
+        "content": "Ready.",
+        "reasoning_content": "The user is asking me to reply with a single word: \"ready.\"\n\nThis is a simple instruction. The user wants just one word. I should comply with this straightforward request. There's nothing harmful or problematic about it. I'll just say \"ready.\"",
+        "role": "assistant"
+      }
+    }
+  ],
+  "model": "zai-org/GLM-5.3-Flash",
+  "usage": {
+    "completion_tokens": 56,
+    "completion_tokens_details": {
+      "reasoning_tokens": 52
+    },
+    "prompt_tokens": 20,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 76
+  }
+}

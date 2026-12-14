@@ -1,0 +1,14 @@
+{
+  "name": "gloves-off",
+  "description": "The gloves-off skill and its MCP server.",
+  "owner": {
+    "name": "Gloves Off contributors"
+  },
+  "plugins": [
+    {
+      "name": "gloves-off",
+      "source": "./",
+      "description": "Independent adversarial review from another model family. The calling agent verifies each candidate."
+    }
+  ]
+}

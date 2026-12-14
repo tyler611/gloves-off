@@ -1,0 +1,26 @@
+{
+  "name": "gloves-off",
+  "version": "0.4.0",
+  "description": "Independent adversarial review from another model family. The calling agent verifies each candidate.",
+  "author": {
+    "name": "Gloves Off contributors"
+  },
+  "repository": "https://github.com/tyler611/gloves-off",
+  "license": "Apache-2.0",
+  "mcpServers": {
+    "glovesoff": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "gloves-off[mcp]==0.4.0",
+        "gloves-off",
+        "mcp",
+        "--host",
+        "auto",
+        "--plugin",
+        "0.4.0"
+      ]
+    }
+  }
+}
