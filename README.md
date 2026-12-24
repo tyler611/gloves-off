@@ -107,6 +107,8 @@ working changes include eligible untracked files. `--tracked-only` excludes them
 Use `--manifest` to inspect the local list. A path or focus guides the reviewer.
 It can still read other eligible current and base files. Check sensitive material yourself.
 
+Some reviewers can search the web by default. A query may contain code, and the provider may pass it to a search engine. Turn off Reviewer web search in setup for code where that is not acceptable. See [web search](docs/configuration.md#web-search).
+
 ## Using it from an agent
 
 Run `gloves-off install` once. It installs the Gloves Off plugin, the skill and its MCP server,
